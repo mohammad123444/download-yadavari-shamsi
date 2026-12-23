@@ -1,0 +1,27 @@
+name: Update calendar
+
+on:
+  schedule:
+    - cron: "30 21 * * *"   # 01:00 in Tehran
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: calendar
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch once for all users
+        run: python3 tools/update_calendar.py
+      - name: Save the changes
+        if: always()
+        run: |
+          git config user.name "calendar-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add calendar
+          git diff --cached --quiet || { git commit -m "calendar: daily update [skip ci]"; git pull --rebase; git push; }
