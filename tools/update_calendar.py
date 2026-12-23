@@ -89,7 +89,7 @@ def official_days(today):
             events = [[e.get("description", "").strip(), bool(e.get("is_holiday")), bool(e.get("is_religious"))] for e in o["events"]]
             events = [e for e in events if e[0] and e[0] not in WEEKDAYS]
             holiday = any(e[1] for e in events) and bool(o["is_holiday"])
-            events = [e for e in events if not (e[0].startswith("[") and e[0].endswith("]"))]  # date tags like "[ ۱ دی ]"
+            events = [e for e in events if e[1] and not e[0].startswith("[")]  # only the days off
             out[day.isoformat()] = {"h": holiday, "e": events}
             time.sleep(1)
         day += dt.timedelta(1)
