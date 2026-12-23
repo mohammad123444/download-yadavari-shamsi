@@ -88,7 +88,9 @@ def official_days(today):
             o = get(f"https://holidayapi.ir/jalali/{jy}/{jm:02d}/{jd:02d}")
             events = [[e.get("description", "").strip(), bool(e.get("is_holiday")), bool(e.get("is_religious"))] for e in o["events"]]
             events = [e for e in events if e[0] and e[0] not in WEEKDAYS]
-            out[day.isoformat()] = {"h": any(e[1] for e in events) and bool(o["is_holiday"]), "e": events}
+            holiday = any(e[1] for e in events) and bool(o["is_holiday"])
+            events = [e for e in events if not (e[0].startswith("[") and e[0].endswith("]"))]  # date tags like "[ ۱ دی ]"
+            out[day.isoformat()] = {"h": holiday, "e": events}
             time.sleep(1)
         day += dt.timedelta(1)
     return out
