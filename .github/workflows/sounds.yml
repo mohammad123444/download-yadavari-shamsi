@@ -1,0 +1,28 @@
+name: Update sounds
+
+on:
+  push:
+    branches: ["main"]
+    paths: ["sounds/**", "tools/list_sounds.py", ".github/workflows/sounds.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sounds
+
+jobs:
+  list:
+    # Only in the public repo that holds the sounds.
+    if: github.event.repository.name == 'download-yadavari-shamsi'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/list_sounds.py
+      - name: Save the list
+        run: |
+          git config user.name "sound-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add sounds.json
+          git diff --cached --quiet || { git commit -m "sounds: update list [skip ci]"; git pull --rebase; git push; }
