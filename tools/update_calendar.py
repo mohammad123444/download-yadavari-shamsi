@@ -96,6 +96,19 @@ def official_days(today):
     return out
 
 
+FIXED_HOLIDAYS = {(1, 1), (1, 2), (1, 3), (1, 4), (1, 12), (1, 13), (3, 14), (3, 15), (11, 22), (12, 29)}  # Shamsi
+
+
+def check_days(fresh, old):
+    """Refuse an answer that looks broken, so that the saved days stay as they are."""
+    missing = [k for k, v in fresh.items() if jalali(dt.date.fromisoformat(k))[1:] in FIXED_HOLIDAYS and not v["h"]]
+    if missing:
+        raise RuntimeError(f"fixed holidays are missing: {', '.join(sorted(missing))}")
+    lost = [k for k, v in fresh.items() if old.get(k, {}).get("h") and not v["h"]]
+    if len(lost) > 3:
+        raise RuntimeError(f"too many saved holidays disappeared: {', '.join(sorted(lost))}")
+
+
 def load(name):
     path = ROOT / name
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
@@ -121,6 +134,7 @@ def main():
     try:
         fresh = official_days(today)
         old = load("days.json").get("days", {})
+        check_days(fresh, old)
         oldest = (today - dt.timedelta(45)).isoformat()
         days = {k: v for k, v in {**old, **fresh}.items() if k >= oldest}
         if days != old:
